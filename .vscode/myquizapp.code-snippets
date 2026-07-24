@@ -1,0 +1,16 @@
+{
+  "TS React Arrow Function Component Export": {
+    "prefix": "tsrafce",
+    "scope": "typescriptreact,javascriptreact",
+    "body": [
+      "const ${1:ComponentName} = () => {",
+      "  return (",
+      "    <div>${0}</div>",
+      "  )",
+      "}",
+      "",
+      "export default ${1:ComponentName}"
+    ],
+    "description": "Create an exported React arrow function component"
+  }
+}

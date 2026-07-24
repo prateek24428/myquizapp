@@ -1,0 +1,18 @@
+{
+  "editor.snippetSuggestions": "top",
+  "editor.tabCompletion": "on",
+  "[typescriptreact]": {
+    "editor.quickSuggestions": {
+      "comments": "off",
+      "strings": true,
+      "other": true
+    }
+  },
+  "[javascriptreact]": {
+    "editor.quickSuggestions": {
+      "comments": "off",
+      "strings": true,
+      "other": true
+    }
+  }
+}
