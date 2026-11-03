@@ -30,12 +30,15 @@ const UserAccountNav = ({user}: Props) => {
           <UserAvatar user={user} />
         </button>
       </DropdownMenuTrigger>
-    <DropdownMenuContent className="w-80 bg-white" align="end">
+    <DropdownMenuContent
+      className="account-menu w-80 border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+      align="end"
+    >
       <div className="flex items-center justify-start gap-2 p-2">
         <div className="flex min-w-0 flex-col space-y-1 leading-none">
-          {user.name && <p className="font-medium">{user.name}</p>}
+          {user.name && <p className="font-medium text-zinc-900 dark:text-zinc-100">{user.name}</p>}
           {user.email && (
-            <p className="w-full break-words text-sm text-zinc-700">
+            <p className="w-full break-words text-sm text-zinc-700 dark:text-zinc-300">
               {user.email}
             </p>
           )}
@@ -43,7 +46,9 @@ const UserAccountNav = ({user}: Props) => {
       </div>
       <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href='/'>MeowGHOPGHOP</Link>
+            <Link href="/profile" className="text-zinc-900 dark:text-zinc-100">
+              Profile
+            </Link>
           </DropdownMenuItem>
       <DropdownMenuItem 
       onClick={(e)=>{

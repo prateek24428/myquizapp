@@ -1,115 +1,171 @@
 "use client";
 
-import { useTheme } from "next-themes";
+import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
-type Props = {};
-
-const data = [
-  { text: "Hey", value: 10 },
-  { text: "Quiz", value: 60},
-  { text: "Learn", value: 40 },
-  { text: "Explore", value: 30 },
+const topicPool = [
+  "Artificial Intelligence",
+  "World History",
+  "Space Exploration",
+  "Psychology",
+  "Climate Change",
+  "Ancient Civilizations",
+  "Web Development",
+  "Quantum Physics",
+  "Personal Finance",
+  "Human Biology",
+  "Famous Inventions",
+  "Data Science",
+  "Creative Writing",
+  "Ocean Life",
+  "World Geography",
+  "Renewable Energy",
+  "Music Theory",
+  "Cybersecurity",
+  "Photography",
+  "Environmental Science",
+  "Machine Learning",
+  "Robotics",
+  "Mobile App Development",
+  "Operating Systems",
+  "Computer Networks",
+  "Database Design",
+  "Algorithms",
+  "Mathematics",
+  "Statistics",
+  "Astronomy",
+  "Chemistry",
+  "Geology",
+  "Microbiology",
+  "Human Anatomy",
+  "Nutrition",
+  "Public Health",
+  "World Religions",
+  "Political Science",
+  "Economics",
+  "Business Management",
+  "Marketing",
+  "Entrepreneurship",
+  "Investing",
+  "Law and Justice",
+  "Civics",
+  "European History",
+  "Indian History",
+  "World War History",
+  "Mythology",
+  "Languages",
+  "Philosophy",
+  "Classic Literature",
+  "Poetry",
+  "Film Studies",
+  "Graphic Design",
+  "Architecture",
+  "Fine Art",
+  "Cooking",
+  "Fitness",
+  "Sports",
+  "Football",
+  "Olympic Games",
+  "Travel",
+  "Animals",
+  "Gardening",
+  "Fashion",
+  "Sustainable Living",
 ];
 
-const generateRandomPositions = (count: number) => {
-  const positions: Array<{ top: number; left: number; rotation: number; value: number }> = [];
-  const maxAttempts = 100;
-
-  for (let i = 0; i < count; i++) {
-    let validPosition = false;
-    let attempts = 0;
-    const currentValue = data[i].value;
-    const currentFontSize = 20 + (currentValue / 100) * 40;
-    
-    // Estimate text width (rough approximation: 0.6 * fontSize per character)
-    const textLength = data[i].text.length;
-    const estimatedWidth = textLength * currentFontSize * 0.55;
-    const estimatedHeight = currentFontSize * 1.2;
-
-    while (!validPosition && attempts < maxAttempts) {
-      const top = Math.random() * 70 + 10;
-      const left = Math.random() * 70 + 10;
-
-      // Check if this position overlaps with existing positions
-      const overlaps = positions.some((pos) => {
-        const posValue = pos.value;
-        const posFontSize = 20 + (posValue / 100) * 40;
-        const posLength = data.find(d => d.value === posValue)?.text.length || 4;
-        const posEstimatedWidth = posLength * posFontSize * 0.55;
-        const posEstimatedHeight = posFontSize * 1.2;
-
-        // Check AABB (Axis-Aligned Bounding Box) collision with padding
-        const padding = 15;
-        return !(
-          left + estimatedWidth / 200 + padding < pos.left - posEstimatedWidth / 200 ||
-          left - estimatedWidth / 200 - padding > pos.left + posEstimatedWidth / 200 ||
-          top + estimatedHeight / 200 + padding < pos.top - posEstimatedHeight / 200 ||
-          top - estimatedHeight / 200 - padding > pos.top + posEstimatedHeight / 200
-        );
-      });
-
-      if (!overlaps) {
-        positions.push({
-          top,
-          left,
-          rotation: Math.random() * 20 - 10,
-          value: currentValue,
-        });
-        validPosition = true;
-      }
-
-      attempts++;
-    }
-  }
-
-  return positions;
+type Word = {
+  text: string;
+  value: number;
 };
 
-const CustomWordCloud = (props: Props) => {
-  const { theme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  const [positions, setPositions] = useState<Array<{ top: number; left: number; rotation: number; value: number }>>([]);
+type Position = {
+  rotation: number;
+};
+
+const getRandomTopics = (): Word[] => {
+  return [...topicPool]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 5)
+    .map((text, index) => ({
+      text,
+      value: 30 + Math.max(0, 30 - index * 6) + Math.floor(Math.random() * 20),
+    }));
+};
+
+const generateRandomPositions = (count: number): Position[] =>
+  Array.from({ length: count }, () => ({
+    rotation: Math.round(Math.random() * 12 - 6),
+  }));
+
+const CustomWordCloud = () => {
+  const router = useRouter();
+  const [words, setWords] = useState<Word[]>([]);
+  const [positions, setPositions] = useState<Position[]>([]);
 
   useEffect(() => {
-    setMounted(true);
-    setPositions(generateRandomPositions(data.length));
+    const timeoutId = window.setTimeout(() => {
+      const nextWords = getRandomTopics();
+      setWords(nextWords);
+      setPositions(generateRandomPositions(nextWords.length));
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   return (
     <div
+      className="auto-topic-cloud"
       style={{
         width: "100%",
         minHeight: "300px",
-        position: "relative",
-        padding: "20px",
-        border: "2px solid black",
+        display: "grid",
+        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+        gridAutoRows: "1fr",
+        gap: "8px",
+        padding: "12px",
+        border: "2px solid",
+        borderColor: "var(--auto-topic-border)",
+        overflow: "hidden",
+        boxSizing: "border-box",
       }}
     >
-      {mounted && positions.length > 0 ? (
-        data.map((word, idx) => (
+      {positions.length > 0 ? (
+        words.map((word, idx) => (
           <div
-            key={idx}
+            key={word.text}
+            className="auto-topic-word"
             style={{
-              position: "absolute",
-              top: `${positions[idx]?.top}%`,
-              left: `${positions[idx]?.left}%`,
-              transform: `translate(-50%, -50%) rotate(${positions[idx]?.rotation}deg)`,
-              fontSize: `${20 + (word.value / 100) * 40}px`,
+              minWidth: 0,
+              minHeight: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "4px",
+              textAlign: "center",
+              transform: `rotate(${positions[idx]?.rotation}deg)`,
+              fontSize: `clamp(16px, ${14 + word.value / 5}px, 28px)`,
               fontWeight: "bold",
-              color: theme === "dark" ? "#ffffff" : "#000000",
-              opacity: 0.7 + (word.value / 100) * 0.3,
+              opacity: 0.8 + (word.value / 100) * 0.2,
               cursor: "pointer",
-              whiteSpace: "nowrap",
+              lineHeight: 1.1,
+              overflowWrap: "anywhere",
               transition: "all 0.3s ease",
+            }}
+            role="button"
+            tabIndex={0}
+            onClick={() => router.push(`/quiz?topic=${encodeURIComponent(word.text)}`)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                router.push(`/quiz?topic=${encodeURIComponent(word.text)}`);
+              }
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.opacity = "1";
-              e.currentTarget.style.transform = `translate(-50%, -50%) rotate(${positions[idx]?.rotation}deg) scale(1.2)`;
+              e.currentTarget.style.transform = `rotate(${positions[idx]?.rotation}deg) scale(1.08)`;
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.opacity = `${0.7 + (word.value / 100) * 0.3}`;
-              e.currentTarget.style.transform = `translate(-50%, -50%) rotate(${positions[idx]?.rotation}deg) scale(1)`;
+              e.currentTarget.style.opacity = `${0.8 + (word.value / 100) * 0.2}`;
+              e.currentTarget.style.transform = `rotate(${positions[idx]?.rotation}deg) scale(1)`;
             }}
           >
             {word.text}

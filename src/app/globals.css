@@ -121,6 +121,22 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  .auto-topic-cloud {
+    --auto-topic-border: #000000;
+  }
+
+  .auto-topic-word {
+    color: #000000;
+  }
+
+  .dark .auto-topic-cloud {
+    --auto-topic-border: #64748b;
+  }
+
+  .dark .auto-topic-word {
+    color: #ffffff !important;
+  }
   body {
     @apply bg-background text-foreground;
   }

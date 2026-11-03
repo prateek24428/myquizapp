@@ -1,8 +1,4 @@
-import OpenAI from "openai";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { GoogleGenerativeAI } from "@google/generative-ai";
  
 interface OutputFormat {
   [key: string]: string | string[] | OutputFormat;
@@ -50,20 +46,22 @@ export async function strict_output(
       output_format_prompt += `\nGenerate an array of json, one json for each input element.`;
     }
  
-    // Use OpenAI to get a response
-    const response = await openai.chat.completions.create({
-      temperature: temperature,
-      model: model,
-      messages: [
-        {
-          role: "system",
-          content: system_prompt + output_format_prompt + error_msg,
-        },
-        { role: "user", content: user_prompt.toString() },
-      ],
+    const apiKey = process.env.GOOGLE_GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error("GOOGLE_GEMINI_API_KEY is not configured");
+    }
+    const gemini = new GoogleGenerativeAI(apiKey);
+    const generativeModel = gemini.getGenerativeModel({
+      model: model.startsWith("gemini-") ? model : "gemini-2.5-flash",
+      systemInstruction: system_prompt + output_format_prompt + error_msg,
+      generationConfig: {
+        temperature,
+        responseMimeType: "application/json",
+      },
     });
+    const response = await generativeModel.generateContent(user_prompt.toString());
  
-    let res: string = response.choices[0].message?.content?.replace(/'/g, '"') ?? "";
+    let res: string = response.response.text().replace(/'/g, '"');
  
     // ensure that we don't replace away apostrophes in text
     res = res.replace(/(\w)"(\w)/g, "$1'$2");
@@ -79,18 +77,20 @@ export async function strict_output(
  
     // try-catch block to ensure output format is adhered to
     try {
-      let output: any = JSON.parse(res);
- 
-      if (list_input) {
-        if (!Array.isArray(output)) {
-          throw new Error("Output format not in an array of json");
-        }
-      } else {
-        output = [output];
+      const parsedOutput: unknown = JSON.parse(res);
+      const outputList: unknown[] = list_input
+        ? Array.isArray(parsedOutput) ? parsedOutput : []
+        : [parsedOutput];
+      if (list_input && !Array.isArray(parsedOutput)) {
+        throw new Error("Output format not in an array of json");
+      }
+      if (outputList.some((item) => typeof item !== "object" || item === null || Array.isArray(item))) {
+        throw new Error("Output format contains an invalid json object");
       }
  
       // check for each element in the output_list, the format is correctly adhered to
-      for (let index = 0; index < output.length; index++) {
+      for (let index = 0; index < outputList.length; index++) {
+        const outputItem = outputList[index] as Record<string, unknown>;
         for (const key in output_format) {
           // unable to ensure accuracy of dynamic output header, so skip it
           if (/<.*?>/.test(key)) {
@@ -98,7 +98,7 @@ export async function strict_output(
           }
  
           // if output field missing, raise an error
-          if (!(key in output[index])) {
+          if (!(key in outputItem)) {
             throw new Error(`${key} not in json output`);
           }
  
@@ -106,31 +106,31 @@ export async function strict_output(
           if (Array.isArray(output_format[key])) {
             const choices = output_format[key] as string[];
             // ensure output is not a list
-            if (Array.isArray(output[index][key])) {
-              output[index][key] = output[index][key][0];
+            if (Array.isArray(outputItem[key])) {
+              outputItem[key] = outputItem[key][0];
             }
             // output the default category (if any) if GPT is unable to identify the category
-            if (!choices.includes(output[index][key]) && default_category) {
-              output[index][key] = default_category;
+            if (typeof outputItem[key] === "string" && !choices.includes(outputItem[key]) && default_category) {
+              outputItem[key] = default_category;
             }
             // if the output is a description format, get only the label
-            if (output[index][key].includes(":")) {
-              output[index][key] = output[index][key].split(":")[0];
+            if (typeof outputItem[key] === "string" && outputItem[key].includes(":")) {
+              outputItem[key] = outputItem[key].split(":")[0];
             }
           }
         }
  
         // if we just want the values for the outputs
         if (output_value_only) {
-          output[index] = Object.values(output[index]);
+          outputList[index] = Object.values(outputItem);
           // just output without the list if there is only one element
-          if (output[index].length === 1) {
-            output[index] = output[index][0];
+          if ((outputList[index] as unknown[]).length === 1) {
+            outputList[index] = (outputList[index] as unknown[])[0];
           }
         }
       }
  
-      return list_input ? output : output[0];
+      return list_input ? outputList : outputList[0];
     } catch (e) {
       error_msg = `\n\nResult: ${res}\n\nError message: ${e}`;
       console.log("An exception occurred:", e);
