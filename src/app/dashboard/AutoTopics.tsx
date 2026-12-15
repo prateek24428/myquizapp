@@ -1,21 +1,69 @@
-import CustomWordCloud from '@/components/CustomWorldClound'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import React from 'react'
+import {
+  Bone,
+  Camera,
+  Leaf,
+  Lightbulb,
+  Plus,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+import TopicCard from "@/components/Dashboard/TopicCard";
 
-type Props = {}
+type Props = {
+  bestScores: Record<string, number>;
+};
 
-const AutoTopics = (props: Props) => {
+const topics: {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    title: "Philosophy",
+    description: "Explore big ideas, ethics, and the questions behind how we live.",
+    icon: Lightbulb,
+  },
+  {
+    title: "Renewable Energy",
+    description: "Test your knowledge of solar, wind, and clean power.",
+    icon: Zap,
+  },
+  {
+    title: "Photography",
+    description: "Learn about composition, lighting, and camera techniques.",
+    icon: Camera,
+  },
+  {
+    title: "Human Anatomy",
+    description: "Explore the systems and structures of the human body.",
+    icon: Bone,
+  },
+  {
+    title: "Environmental Science",
+    description: "Understand ecosystems, climate, and conservation.",
+    icon: Leaf,
+  },
+];
+
+export default function AutoTopics({ bestScores }: Props) {
   return (
-    <Card className='col-span-4'>
-        <CardHeader>
-            <CardTitle className='text-2xl font-bold'>
-                AutoTopics
-            </CardTitle>
-            <CardDescription>Relax! and let us pick any topic you like</CardDescription>
-        </CardHeader>
-        <CardContent className='pl-2'><CustomWordCloud/></CardContent>
-    </Card>
-  )
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+      {topics.map(({ title, description, icon }) => (
+        <TopicCard
+          key={title}
+          title={title}
+          description={description}
+          href={`/quiz?topic=${encodeURIComponent(title)}`}
+          icon={icon}
+          bestScore={bestScores[title.trim().toLowerCase()]}
+        />
+      ))}
+      <TopicCard
+        title="Custom topic"
+        description="Choose any subject you want to explore."
+        href="/quiz"
+        icon={Plus}
+      />
+    </div>
+  );
 }
-
-export default AutoTopics

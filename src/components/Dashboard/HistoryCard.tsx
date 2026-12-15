@@ -1,22 +1,16 @@
-'use client'
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
-import { History } from 'lucide-react'
-import Link from 'next/link'
+import { History } from "lucide-react";
+import ActionCard from "@/components/Dashboard/ActionCard";
 
 const HistoryCard = () => {
   return (
-    <Link href="/history" className="block transition-opacity hover:opacity-75">
-      <Card>
-        <CardHeader className='flex flex-row items-center justify-between pb-2 sp-y-0'>
-            <CardTitle className='text-2xl font-bold'>History</CardTitle>
-            <History size={25} strokeWidth={2}/>
-        </CardHeader>
-        <CardContent>
-            <p className='text-sm text-muted-foreground'>View your past quizzes here!</p>
-        </CardContent>
-      </Card>
-    </Link>
-  )
-}
+    <ActionCard
+      href="/history"
+      title="Quiz history"
+      description="Revisit your previous attempts, scores, and learning progress."
+      action="View history"
+      icon={History}
+    />
+  );
+};
 
-export default HistoryCard
+export default HistoryCard;
