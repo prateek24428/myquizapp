@@ -1,31 +1,37 @@
-import { getAuthSession } from "@/lib/nextauth";
+import Image from "next/image";
 import Link from "next/link";
-import SignInButton from "./SignInButton";
-import UserAccountNav from "./UserAccountNav";
-import { ThemeToggle } from "./ThemeToggle";
+import { getAuthSession } from "@/lib/nextauth";
+import NavbarPill from "./NavbarPill";
 
 const Navbar = async () => {
   const session = await getAuthSession();
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 bg-white border-b dark:bg-gray-900">
-      <div className="flex items-center justify-between h-16 px-6 mx-auto max-w-7xl">
-        
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <p className="px-3 py-1 text-lg font-bold border rounded-lg">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+          aria-label="MyQuizApp home"
+        >
+          <Image src="/LOGO.png" alt="" width={30} height={30} priority />
+          <span className="whitespace-nowrap text-base font-bold tracking-tight sm:text-lg">
             MyQuizApp
-          </p>
+          </span>
         </Link>
-        <ThemeToggle/>
-        {session?.user ? (
-          <UserAccountNav user={session.user} />
-        ) : (
-          <SignInButton text="Sign in "/>
-        )}
-
+        <NavbarPill
+          user={
+            session?.user
+              ? {
+                  name: session.user.name,
+                  email: session.user.email,
+                  image: session.user.image,
+                }
+              : null
+          }
+        />
       </div>
-    </div>
+    </header>
   );
 };
 

@@ -1,41 +1,16 @@
-"use client";
-
-import React from "react";
-import { useRouter } from "next/navigation";
 import { BrainCircuit } from "lucide-react";
+import ActionCard from "@/components/Dashboard/ActionCard";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"; // make sure path matches your setup
-
-type Props = {};
-
-const QuizMeCard = (props: Props) => {
-  const router = useRouter();
-
+const QuizMeCard = () => {
   return (
-    <Card
-      className="hover:cursor-pointer hover:opacity-75"
-      onClick={() => {
-        router.push("/quiz");
-      }}
-    >
-      <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-        <CardTitle className="text-2xl font-bold">
-          Quiz Me!
-        </CardTitle>
-        <BrainCircuit size={28} strokeWidth={2.5} />
-      </CardHeader>
-
-      <CardContent>
-        <p className="text-sm text-muted-foreground">
-          Challenge yourself with a quiz!
-        </p>
-      </CardContent>
-    </Card>
+    <ActionCard
+      href="/quiz"
+      title="Quiz Me!"
+      description="Turn any topic into a quiz and get instant feedback as you learn."
+      action="Start a quiz"
+      icon={BrainCircuit}
+      primary
+    />
   );
 };
 

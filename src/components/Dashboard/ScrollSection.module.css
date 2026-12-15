@@ -1,0 +1,264 @@
+.container {
+  box-sizing: border-box;
+  height: 100dvh;
+  overflow-y: auto;
+  padding-top: 4rem;
+  scroll-padding-top: 4rem;
+  scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
+}
+
+.section {
+  position: relative;
+  display: flex;
+  min-height: 85dvh;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 4rem 1.5rem;
+  scroll-snap-align: start;
+  isolation: isolate;
+}
+
+.section::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 28% 42%, rgb(139 92 246 / 0.16), transparent 58%),
+    radial-gradient(ellipse at 78% 68%, rgb(124 58 237 / 0.08), transparent 52%);
+  content: "";
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
+}
+
+.section[data-motion-ready="true"]:not([data-entered="true"]) .content {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+
+.section[aria-labelledby="recent-quizzes-title"] :global(#recent-quizzes-title) {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+
+.stagger > * {
+  opacity: 1;
+}
+
+.section[data-entered="true"] .stagger > * {
+  animation: dashboard-card-enter 450ms ease both;
+}
+
+.section[data-entered="true"] .stagger > :nth-child(1) {
+  animation-delay: 50ms;
+}
+
+.section[data-entered="true"] .stagger > :nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.section[data-entered="true"] .stagger > :nth-child(3) {
+  animation-delay: 190ms;
+}
+
+.section[data-entered="true"] .stagger > :nth-child(4) {
+  animation-delay: 260ms;
+}
+
+.section[data-entered="true"] .stagger > :nth-child(5) {
+  animation-delay: 330ms;
+}
+
+.section[data-entered="true"] .stagger > :nth-child(6) {
+  animation-delay: 400ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar {
+  animation: dashboard-card-enter 450ms ease both;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(1) {
+  animation-delay: 50ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(3) {
+  animation-delay: 190ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(4) {
+  animation-delay: 260ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(5) {
+  animation-delay: 330ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(6) {
+  animation-delay: 400ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(7) {
+  animation-delay: 470ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(8) {
+  animation-delay: 540ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(9) {
+  animation-delay: 610ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar:nth-child(10) {
+  animation-delay: 680ms;
+}
+
+.section[data-entered="true"] .chartBars > .chartBar {
+  opacity: 1;
+}
+
+.chartBar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes dashboard-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hint {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform: translateX(-50%);
+  animation: dashboard-scroll-bob 1.8s ease-in-out infinite;
+}
+
+.dots {
+  position: fixed;
+  top: 50%;
+  right: 1.25rem;
+  z-index: 40;
+  display: flex;
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid rgb(148 163 184 / 0.8);
+  border-radius: 9999px;
+  background-color: rgb(71 85 105 / 0.6);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.dot[aria-current="location"] {
+  transform: scale(1.25);
+  border-color: rgb(167 139 250);
+  background-color: rgb(139 92 246);
+}
+
+@keyframes dashboard-scroll-bob {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+
+  50% {
+    transform: translate(-50%, 0.35rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    scroll-padding-top: 0;
+    scroll-snap-type: none;
+  }
+
+  .section {
+    min-height: 0;
+    padding: 3rem 1rem;
+  }
+
+  .dots {
+    display: none;
+  }
+
+  .hint {
+    position: static;
+    justify-content: center;
+    margin-top: 2rem;
+    transform: none;
+  }
+
+  @keyframes dashboard-scroll-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(0.35rem);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+
+  .section .content {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
+  }
+
+  .stagger > *,
+  .chartBar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
+  }
+
+  .hint,
+  .dot {
+    animation: none;
+    transition: none;
+  }
+}
