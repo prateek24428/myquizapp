@@ -10,16 +10,24 @@ type Quiz = {
 
 type Props = {
   quizzes: Quiz[];
+  headingLevel?: "h2" | "h3";
+  staggerClassName?: string;
 };
 
-export default function RecentQuizzes({ quizzes }: Props) {
+export default function RecentQuizzes({
+  quizzes,
+  headingLevel = "h2",
+  staggerClassName = "",
+}: Props) {
+  const Heading = headingLevel;
+
   return (
     <section aria-labelledby="recent-quizzes-title">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
-          <h2 id="recent-quizzes-title" className="text-lg font-semibold">
+          <Heading id="recent-quizzes-title" className="text-xl font-semibold text-slate-950 dark:text-white">
             Recent quizzes
-          </h2>
+          </Heading>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
             Your latest completed attempts.
           </p>
@@ -33,7 +41,7 @@ export default function RecentQuizzes({ quizzes }: Props) {
       </div>
 
       {quizzes.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className={`space-y-3 ${staggerClassName}`}>
           {quizzes.map((quiz) => (
             <RecentQuizItem key={quiz.id} {...quiz} />
           ))}

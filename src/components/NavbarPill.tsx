@@ -16,6 +16,24 @@ const applyTheme = (theme: "light" | "dark") => {
   window.localStorage.setItem(STORAGE_KEY, theme);
 };
 
+const ThemeToggleButton = () => (
+  <button
+    type="button"
+    aria-label="Toggle theme"
+    onClick={() => {
+      const nextTheme = document.documentElement.classList.contains("dark")
+        ? "light"
+        : "dark";
+      applyTheme(nextTheme);
+    }}
+    className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-900/5 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 motion-reduce:transition-none dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-violet-400 sm:px-3 sm:text-sm"
+  >
+    <Sun size={15} className="dark:hidden" aria-hidden="true" />
+    <Moon size={15} className="hidden dark:block" aria-hidden="true" />
+    <span className="hidden sm:inline">Theme</span>
+  </button>
+);
+
 type Props = {
   user: {
     name?: string | null;
@@ -74,31 +92,15 @@ const NavbarPill = ({ user }: Props) => {
         ) : null}
       </nav>
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-      {user ? (
-        <UserAccountNav user={user} />
-      ) : (
-        <>
-          <button
-            type="button"
-            aria-label="Toggle theme"
-            onClick={() => {
-              const nextTheme = document.documentElement.classList.contains("dark")
-                ? "light"
-                : "dark";
-              applyTheme(nextTheme);
-            }}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-900/5 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 motion-reduce:transition-none dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-violet-400 sm:px-3 sm:text-sm"
-          >
-            <Sun size={15} className="dark:hidden" aria-hidden="true" />
-            <Moon size={15} className="hidden dark:block" aria-hidden="true" />
-            Theme
-          </button>
+        <ThemeToggleButton />
+        {user ? (
+          <UserAccountNav user={user} />
+        ) : (
           <SignInButton
             text="Sign in"
             className="h-9 rounded-full bg-violet-600 px-3 text-xs text-white shadow-lg shadow-violet-950/30 hover:bg-violet-500 focus-visible:border-violet-300 focus-visible:ring-violet-300/60 active:bg-violet-700 sm:px-4 sm:text-sm"
           />
-        </>
-      )}
+        )}
       </div>
     </div>
   );

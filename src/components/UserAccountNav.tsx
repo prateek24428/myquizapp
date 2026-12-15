@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu"
 import { signOut } from 'next-auth/react';
-import {LogOut, Moon, Sun} from 'lucide-react';
+import {LogOut} from 'lucide-react';
 import UserAvatar from './UserAvatar';
 
 type Props = {
@@ -17,14 +17,6 @@ type Props = {
 }
 
 const UserAccountNav = ({user}: Props) => {
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    const nextTheme = root.classList.contains("dark") ? "light" : "dark";
-    root.classList.toggle("dark", nextTheme === "dark");
-    root.style.colorScheme = nextTheme;
-    window.localStorage.setItem("theme", nextTheme);
-  };
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -51,11 +43,6 @@ const UserAccountNav = ({user}: Props) => {
         </div>
       </div>
       <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={toggleTheme} className="cursor-pointer">
-        <Sun className="dark:hidden" aria-hidden="true" />
-        <Moon className="hidden dark:block" aria-hidden="true" />
-        <span>Theme</span>
-      </DropdownMenuItem>
       <DropdownMenuItem
         onSelect={() => {
           signOut().catch((error) => {

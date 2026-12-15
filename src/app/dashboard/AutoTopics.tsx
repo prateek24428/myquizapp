@@ -11,6 +11,7 @@ import TopicCard from "@/components/Dashboard/TopicCard";
 
 type Props = {
   bestScores: Record<string, number>;
+  className?: string;
 };
 
 const topics: {
@@ -45,9 +46,9 @@ const topics: {
   },
 ];
 
-export default function AutoTopics({ bestScores }: Props) {
+export default function AutoTopics({ bestScores, className = "" }: Props) {
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+    <div className={`grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 ${className}`}>
       {topics.map(({ title, description, icon }) => (
         <TopicCard
           key={title}

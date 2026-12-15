@@ -24,9 +24,5 @@ export default function DashboardGreeting({ firstName }: Props) {
     return () => window.clearInterval(intervalId);
   }, []);
 
-  return (
-    <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-      {greeting}{firstName ? `, ${firstName}!` : "!"}
-    </h1>
-  );
+  return <>{greeting}{firstName ? `, ${firstName}!` : "!"}</>;
 }
