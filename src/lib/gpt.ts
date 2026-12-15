@@ -10,7 +10,7 @@ export async function strict_output(
   output_format: OutputFormat,
   default_category: string = "",
   output_value_only: boolean = false,
-  model: string = "gpt-3.5-turbo",
+  model: string = "gemini-3.5-flash-lite",
   temperature: number = 1,
   num_tries: number = 3,
   verbose: boolean = false
@@ -52,13 +52,13 @@ export async function strict_output(
     }
     const gemini = new GoogleGenerativeAI(apiKey);
     const generativeModel = gemini.getGenerativeModel({
-      model: model.startsWith("gemini-") ? model : "gemini-2.5-flash",
+      model: model.startsWith("gemini-") ? model : "gemini-3.5-flash-lite",
       systemInstruction: system_prompt + output_format_prompt + error_msg,
       generationConfig: {
         temperature,
         responseMimeType: "application/json",
       },
-    });
+    }, { timeout: 30_000 });
     const response = await generativeModel.generateContent(user_prompt.toString());
  
     let res: string = response.response.text().replace(/'/g, '"');

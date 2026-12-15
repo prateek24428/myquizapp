@@ -1,8 +1,16 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { getAuthSession } from "@/lib/nextauth";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import ProfileSignOutButton from "@/components/ProfileSignOutButton";
+import {
+  PageHeader,
+  PageShell,
+  SecondaryButton,
+  SurfaceCard,
+} from "@/components/ui/page-chrome";
 
 export const metadata = {
   title: "Profile | MyQuizApp",
@@ -18,36 +26,71 @@ const ProfilePage = async () => {
   const quizCount = await prisma.game.count({
     where: { userId: session.user.id },
   });
+  const initials =
+    session.user.name
+      ?.trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0] ?? "")
+      .join("")
+      .toUpperCase() ||
+    session.user.email?.[0]?.toUpperCase() ||
+    "U";
 
   return (
-    <main className="w-full max-w-2xl px-4 py-10 mx-auto mt-12">
-      <div className="flex items-center justify-between gap-4 mb-8">
-        <div>
-          <p className="text-sm text-muted-foreground">Account</p>
-          <h1 className="text-3xl font-bold">Profile</h1>
-        </div>
-        <Link href="/dashboard" className="text-sm underline underline-offset-4">
-          Back to dashboard
-        </Link>
-      </div>
+    <PageShell maxWidth="2xl">
+      <PageHeader
+        eyebrow="Account"
+        title="Profile"
+        action={
+          <SecondaryButton asChild>
+            <Link href="/dashboard">Back to dashboard</Link>
+          </SecondaryButton>
+        }
+      />
 
-      <Card>
-        <CardContent className="space-y-4 pt-6">
-          <div>
-            <p className="text-sm text-muted-foreground">Name</p>
-            <p className="font-medium">{session.user.name ?? "Not provided"}</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">Email</p>
-            <p className="font-medium">{session.user.email ?? "Not provided"}</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">Quizzes played</p>
-            <p className="font-medium">{quizCount}</p>
-          </div>
-        </CardContent>
-      </Card>
-    </main>
+      <SurfaceCard className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+        <Avatar
+          size="lg"
+          className="size-20 shrink-0 ring-2 ring-violet-500/30"
+          role="img"
+          aria-label={`Profile avatar for ${session.user.name ?? "user"}`}
+        >
+          {session.user.image ? (
+            <div className="relative size-full">
+              <Image
+                fill
+                src={session.user.image}
+                alt=""
+                sizes="80px"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          ) : (
+            <AvatarFallback className="text-xl font-semibold text-foreground">
+              {initials}
+            </AvatarFallback>
+          )}
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-2xl font-semibold tracking-tight">
+            {session.user.name ?? "Name not provided"}
+          </h2>
+          <p className="mt-1 break-words text-sm text-muted-foreground">
+            {session.user.email ?? "Email not provided"}
+          </p>
+        </div>
+        <ProfileSignOutButton />
+      </SurfaceCard>
+
+      <section className="mt-5" aria-label="Profile statistics">
+        <SurfaceCard className="p-5 sm:p-6">
+          <p className="text-sm font-medium text-muted-foreground">Quizzes played</p>
+          <p className="mt-2 text-4xl font-semibold tabular-nums">{quizCount}</p>
+          <p className="mt-1 text-sm text-muted-foreground">All-time total</p>
+        </SurfaceCard>
+      </section>
+    </PageShell>
   );
 };
 

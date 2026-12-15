@@ -2,6 +2,7 @@ import QuizCreation from '@/components/QuizCreation';
 import { getAuthSession } from '@/lib/nextauth';
 import { redirect } from 'next/navigation';
 import React from 'react'
+import { PageHeader, PageShell } from "@/components/ui/page-chrome";
 
 export const metadata = {
     title : "Quiz | MyQuizApp"
@@ -22,11 +23,14 @@ const QuizPage = async ({ searchParams }: Props) => {
   const { topic } = await searchParams;
 
   return (
-    <main className="min-h-screen pt-24 pb-10 px-4">
-      <div className="mx-auto w-full max-w-5xl">
-        <QuizCreation initialTopic={topic ?? ""} />
-      </div>
-    </main>
+    <PageShell maxWidth="2xl">
+      <PageHeader
+        eyebrow="Quiz Me"
+        title="Create your quiz"
+        subtitle="Choose a topic, question style, and difficulty to get started."
+      />
+      <QuizCreation initialTopic={topic ?? ""} />
+    </PageShell>
   );
 };
 

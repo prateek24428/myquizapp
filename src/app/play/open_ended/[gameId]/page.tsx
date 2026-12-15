@@ -26,7 +26,6 @@ const OpenEndedPage = async ({ params }: Props) => {
         select: {
           id: true,
           question: true,
-          answer: true,
         },
       },
     },

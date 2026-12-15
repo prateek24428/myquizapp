@@ -133,10 +133,7 @@ export async function POST(req: Request) {
           percentageCorrect: percentageSimilarity,
         },
       });
-      return NextResponse.json(
-        { percentageSimilarity, isCorrect },
-        { status: 200 }
-      );
+      return NextResponse.json({ saved: true }, { status: 200 });
     }
 
     const isCorrect =
@@ -147,10 +144,7 @@ export async function POST(req: Request) {
       data: { userAnswer, isCorrect },
     });
 
-    return NextResponse.json({
-      isCorrect,
-      correctAnswer: question.answer,
-    },{status: 200});
+    return NextResponse.json({ saved: true }, { status: 200 });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues }, { status: 400 });

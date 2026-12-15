@@ -50,10 +50,20 @@ const NavbarPill = ({ user }: Props) => {
     applyTheme(storedTheme === "light" ? "light" : "dark");
   }, []);
 
-  const isActive = (href: string) =>
-    href === "/"
-      ? pathname === "/" || pathname === "/dashboard"
-      : pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => {
+    if (href === "/") {
+      return (
+        pathname === "/" ||
+        pathname === "/dashboard" ||
+        pathname === "/history" ||
+        pathname.startsWith("/statistics/")
+      );
+    }
+    if (href === "/quiz") {
+      return pathname === "/quiz" || pathname.startsWith("/play/");
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
   const linkClass = (active: boolean) =>
     `inline-flex min-h-10 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 motion-reduce:transition-none sm:px-3 sm:text-sm ${
       active

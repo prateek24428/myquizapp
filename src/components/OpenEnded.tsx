@@ -3,15 +3,17 @@
 import { formatTimeDelta } from "@/lib/utils";
 import { Game, Question } from "@prisma/client";
 import { differenceInSeconds } from "date-fns";
-import { BarChart, ChevronRight, Loader2, Timer } from "lucide-react";
+import { ChevronRight, Loader2, Timer } from "lucide-react";
 import React from "react";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
-import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { Button, buttonVariants } from "./ui/button";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import {
+  PageShell,
+  PrimaryButton,
+  SurfaceCard,
+} from "@/components/ui/page-chrome";
 
 type CheckAnswerPayload = {
   questionId: string;
@@ -20,14 +22,15 @@ type CheckAnswerPayload = {
 
 type Props = {
   game: Game & {
-    questions: Pick<Question, "id" | "question" | "answer">[];
+    questions: Pick<Question, "id" | "question">[];
   };
 };
 
 const OpenEnded = ({ game }: Props) => {
+  const router = useRouter();
   const [questionIndex, setQuestionIndex] = React.useState(0);
   const [userAnswer, setUserAnswer] = React.useState("");
-  const [hasEnded, setHasEnded] = React.useState(false);
+  const [isFinishing, setIsFinishing] = React.useState(false);
   const [now, setNow] = React.useState(new Date());
   const safeQuestionIndex = Math.min(
     questionIndex,
@@ -37,13 +40,11 @@ const OpenEnded = ({ game }: Props) => {
 
   React.useEffect(() => {
     const interval = setInterval(() => {
-      if (!hasEnded) {
-        setNow(new Date());
-      }
+      setNow(new Date());
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [hasEnded]);
+  }, []);
 
   const { mutate: checkAnswer, isPending: isChecking } = useMutation({
     mutationFn: async () => {
@@ -59,31 +60,27 @@ const OpenEnded = ({ game }: Props) => {
         userAnswer: userAnswer.trim(),
       };
       const response = await axios.post("/api/checkAnswer", payload);
-      return response.data as {
-        percentageSimilarity: number;
-        isCorrect: boolean;
-      };
+      return response.data;
     },
   });
 
   const handleNext = React.useCallback(() => {
-    checkAnswer(undefined, {
-      onSuccess: async ({ percentageSimilarity, isCorrect }) => {
-        if (isCorrect) {
-          toast.success(`Correct answer (${percentageSimilarity}%)`, {
-            className: "bg-green-600! text-white!",
-          });
-        } else {
-          toast.error(`Answer needs improvement (${percentageSimilarity}%)`, {
-            className: "bg-red-600! text-white!",
-          });
-        }
+    if (isFinishing) return;
 
+    checkAnswer(undefined, {
+      onSuccess: async () => {
         if (questionIndex === game.questions.length - 1) {
+          setIsFinishing(true);
           try {
             await axios.post("/api/endGame", { gameId: game.id });
-          } finally {
-            setHasEnded(true);
+            router.replace(`/statistics/${game.id}`);
+          } catch (error) {
+            setIsFinishing(false);
+            toast.error(
+              axios.isAxiosError<{ error?: string }>(error)
+                ? error.response?.data?.error ?? "Unable to finish the quiz."
+                : "Unable to finish the quiz."
+            );
           }
           return;
         }
@@ -101,85 +98,117 @@ const OpenEnded = ({ game }: Props) => {
         toast.error(error instanceof Error ? error.message : "Unable to check the answer.");
       },
     });
-  }, [checkAnswer, game.id, game.questions.length, questionIndex]);
+  }, [checkAnswer, game.id, game.questions.length, isFinishing, questionIndex, router]);
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Enter" && !isChecking) {
+      if (event.key === "Enter" && !isChecking && !isFinishing) {
         handleNext();
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [handleNext, isChecking]);
+  }, [handleNext, isChecking, isFinishing]);
 
   if (!currentQuestion) {
     return (
-      <div className="flex items-center justify-center min-h-screen px-4">
-        <Card className="w-full max-w-lg">
-          <CardHeader>
-            <CardTitle>Question unavailable</CardTitle>
-            <CardDescription>This game does not have a question available.</CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    );
-  }
-
-  if (hasEnded) {
-    return (
-      <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-        <div className="px-4 py-2 font-semibold text-white bg-green-500 rounded-md whitespace-nowrap">
-          You complete in {formatTimeDelta(differenceInSeconds(now, game.timeStarted))}
-        </div>
-        <Link href={`/statistics/${game.id}`} className={cn(buttonVariants(), "mt-2")}>
-          View Statistics
-          <BarChart className="w-4 h-4 ml-2" />
-        </Link>
-      </div>
+      <PageShell maxWidth="2xl" centered>
+        <SurfaceCard className="w-full p-6">
+          <h1 className="text-2xl font-semibold">Question unavailable</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This game does not have a question available.
+          </p>
+        </SurfaceCard>
+      </PageShell>
     );
   }
 
   return (
-    <div className="absolute top-1/2 left-1/2 w-[90vw] max-w-4xl -translate-x-1/2 -translate-y-1/2 md:w-[80vw]">
-      <div className="flex flex-row justify-between">
-        <div className="flex flex-col">
-          <p>
-            <span className="mr-2 text-slate-600 dark:text-slate-400">Topic</span>
-            <span className="rounded-lg bg-slate-200 px-2 py-2 text-slate-900 dark:bg-slate-800 dark:text-white">{game.topic}</span>
-          </p>
-          <div className="flex self-start mt-3 text-slate-600 dark:text-slate-400">
-            <Timer className="mr-2" />
+    <PageShell maxWidth="2xl" centered>
+      <div className="w-full space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="text-sm text-muted-foreground">Topic</span>
+            <span className="min-w-0 truncate rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-sm font-medium text-violet-900 dark:text-violet-100">
+              {game.topic}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 text-sm tabular-nums text-muted-foreground">
+            <Timer size={17} aria-hidden="true" />
             {formatTimeDelta(differenceInSeconds(now, game.timeStarted))}
           </div>
         </div>
-      </div>
 
-      <Card className="w-full mt-4">
-        <CardHeader className="flex flex-row items-center">
-          <CardTitle className="mr-5 text-center divide-y divide-zinc-600/50">
-            <div>{safeQuestionIndex + 1}</div>
-            <div className="text-base text-slate-600 dark:text-slate-400">{game.questions.length}</div>
-          </CardTitle>
-          <CardDescription className="flex-grow text-lg">{currentQuestion.question}</CardDescription>
-        </CardHeader>
-      </Card>
+        <div className="space-y-2" aria-label="Quiz progress">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium text-foreground">
+              Question {safeQuestionIndex + 1} of {game.questions.length}
+            </span>
+            <span className="text-muted-foreground">
+              {Math.round(((safeQuestionIndex + 1) / game.questions.length) * 100)}%
+            </span>
+          </div>
+          <div
+            className="h-2 overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-label="Quiz progress"
+            aria-valuemin={0}
+            aria-valuemax={game.questions.length}
+            aria-valuenow={safeQuestionIndex + 1}
+          >
+            <div
+              className="h-full rounded-full bg-violet-600 transition-[width] motion-reduce:transition-none"
+              style={{
+                width: `${((safeQuestionIndex + 1) / game.questions.length) * 100}%`,
+              }}
+            />
+          </div>
+        </div>
 
-      <div className="flex flex-col items-center justify-center w-full mt-4">
-        <textarea
-          value={userAnswer}
-          onChange={(event) => setUserAnswer(event.target.value)}
-          placeholder="Write your answer..."
-          className="w-full min-h-32 rounded-md border bg-background p-3 text-sm outline-none focus:ring-2 focus:ring-ring"
-          disabled={isChecking}
-        />
-        <Button className="mt-4" onClick={handleNext} disabled={isChecking}>
-          {isChecking && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-          Next <ChevronRight className="w-4 h-5 ml-2" />
-        </Button>
+        <SurfaceCard className="p-5 sm:p-7">
+          <h1 className="text-xl font-semibold leading-relaxed tracking-tight sm:text-2xl">
+            {currentQuestion.question}
+          </h1>
+        </SurfaceCard>
+
+        <SurfaceCard className="space-y-3 p-3 sm:p-4">
+          <label htmlFor="open-ended-answer" className="sr-only">
+            Your answer
+          </label>
+          <textarea
+            id="open-ended-answer"
+            value={userAnswer}
+            onChange={(event) => setUserAnswer(event.target.value)}
+            placeholder="Write your answer..."
+            className="min-h-40 w-full resize-y rounded-xl border border-border bg-background/50 p-4 text-base leading-7 text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500/50"
+            disabled={isChecking || isFinishing}
+          />
+          <div className="flex items-center justify-between gap-3 px-1">
+            <span className="text-xs text-muted-foreground">
+              Explain your thinking in your own words.
+            </span>
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+              {userAnswer.length} characters
+            </span>
+          </div>
+        </SurfaceCard>
+
+        <div className="flex justify-end">
+          <PrimaryButton
+            className="h-11 min-w-32"
+            onClick={handleNext}
+            disabled={isChecking || isFinishing}
+          >
+            {(isChecking || isFinishing) && (
+              <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            )}
+            {safeQuestionIndex === game.questions.length - 1 ? "Finish quiz" : "Next"}
+            <ChevronRight aria-hidden="true" />
+          </PrimaryButton>
+        </div>
       </div>
-    </div>
+    </PageShell>
   );
 };
 
