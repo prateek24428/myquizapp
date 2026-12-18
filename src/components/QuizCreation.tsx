@@ -30,10 +30,10 @@ import {
 type InputType = z.infer<typeof quizCreationSchema>;
 
 type Props = {
-  initialTopic?: string;
+  initialValues?: Partial<InputType>;
 };
 
-const QuizCreation = ({ initialTopic = "" }: Props) => {
+const QuizCreation = ({ initialValues = {} }: Props) => {
   const router = useRouter();
   const [generationError, setGenerationError] = React.useState<string | null>(null);
   const {mutate : getQuestions,isPending} = useMutation({
@@ -52,9 +52,10 @@ const QuizCreation = ({ initialTopic = "" }: Props) => {
     resolver: zodResolver(quizCreationSchema),
     defaultValues: {
       amount: 3,
-      topic: initialTopic,
+      topic: "",
       type: "open_ended",
       difficulty: "medium",
+      ...initialValues,
     },
   });
   const selectedType = useWatch({ control: form.control, name: "type" });

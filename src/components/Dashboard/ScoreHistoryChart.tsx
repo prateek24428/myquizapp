@@ -33,11 +33,11 @@ const formatDate = (timeStarted: string) =>
 export default function ScoreHistoryChart({ quizzes }: Props) {
   const [activeQuizId, setActiveQuizId] = useState<string | null>(null);
 
-  if (quizzes.length < 2) {
+  if (quizzes.length === 0) {
     return (
       <section
         aria-labelledby="score-history-title"
-        className="rounded-2xl border border-slate-200 bg-white/90 p-6 dark:border-slate-700/80 dark:bg-slate-950/85"
+        className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-700/80 dark:bg-slate-950/85 sm:p-6"
       >
         <div className="flex items-center gap-3">
           <ChartNoAxesColumnIncreasing
@@ -49,11 +49,75 @@ export default function ScoreHistoryChart({ quizzes }: Props) {
             Score history
           </h3>
         </div>
-        <p className="mt-5 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-700 dark:border-slate-700 dark:text-slate-300">
-          {quizzes.length === 0
-            ? "Complete at least two quizzes to see your score history here."
-            : "Complete one more quiz to see your score history."}
+        <p
+          role="status"
+          className="mb-2 mt-4 flex min-h-10 items-center rounded-lg bg-violet-50 px-3 py-2 text-sm text-slate-700 dark:bg-violet-950/40 dark:text-slate-200"
+        >
+          Your score history will appear after your first quiz
         </p>
+        <div className="overflow-x-auto">
+          <div className="relative aspect-[2/1] min-w-[34rem]">
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              className="absolute inset-0 size-full"
+              aria-hidden="true"
+            >
+              {scoreTicks.map((tick) => {
+                const y = margin.top + ((100 - tick) / 100) * plotHeight;
+                return (
+                  <g key={tick}>
+                    <line
+                      x1={margin.left}
+                      x2={width - margin.right}
+                      y1={y}
+                      y2={y}
+                      className="stroke-slate-200 dark:stroke-slate-800"
+                    />
+                    <text
+                      x={margin.left - 10}
+                      y={y + 4}
+                      textAnchor="end"
+                      className="fill-slate-400 text-xs dark:fill-slate-500"
+                    >
+                      {tick}
+                    </text>
+                  </g>
+                );
+              })}
+              <line
+                x1={margin.left}
+                x2={margin.left}
+                y1={margin.top}
+                y2={baseline}
+                className="stroke-slate-300 dark:stroke-slate-700"
+              />
+              <line
+                x1={margin.left}
+                x2={width - margin.right}
+                y1={baseline}
+                y2={baseline}
+                className="stroke-slate-300 dark:stroke-slate-700"
+              />
+              <text
+                x="15"
+                y={margin.top + plotHeight / 2}
+                textAnchor="middle"
+                transform={`rotate(-90 15 ${margin.top + plotHeight / 2})`}
+                className="fill-slate-400 text-xs dark:fill-slate-500"
+              >
+                Score (%)
+              </text>
+              <text
+                x={margin.left + plotWidth / 2}
+                y={height - 12}
+                textAnchor="middle"
+                className="fill-slate-400 text-xs dark:fill-slate-500"
+              >
+                Quiz date
+              </text>
+            </svg>
+          </div>
+        </div>
       </section>
     );
   }

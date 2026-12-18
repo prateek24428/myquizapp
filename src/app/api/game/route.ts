@@ -23,7 +23,7 @@ export async function POST(req: Request) {
       );
     }
     const input = quizCreationSchema.parse(await req.json());
-    const { topic, type } = input;
+    const { topic, type, difficulty } = input;
     const questions = await generateQuestionsForQuiz(session.user.id, input);
     const game = await prisma.game.create({
       data: {
@@ -31,6 +31,7 @@ export async function POST(req: Request) {
         timeStarted: new Date(),
         userId: session.user.id,
         topic,
+        difficulty,
       },
     });
     if (type === "mcq") {

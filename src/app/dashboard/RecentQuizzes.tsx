@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { BookOpenCheck } from "lucide-react";
 import RecentQuizItem from "@/components/Dashboard/RecentQuizItem";
+import { SecondaryButton, SurfaceCard } from "@/components/ui/page-chrome";
 
 type Quiz = {
   id: string;
@@ -32,32 +34,39 @@ export default function RecentQuizzes({
             Your latest completed attempts.
           </p>
         </div>
-        <Link
-          href="/history"
-          className="shrink-0 rounded-md text-sm font-medium text-violet-800 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-violet-300"
-        >
-          View all
-        </Link>
+        {quizzes.length > 0 ? (
+          <Link
+            href="/history"
+            className="shrink-0 rounded-md text-sm font-medium text-violet-800 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-violet-300"
+          >
+            View all
+          </Link>
+        ) : null}
       </div>
 
       {quizzes.length > 0 ? (
-        <ul className={`space-y-3 ${staggerClassName}`}>
+        <ul className={`min-h-[20rem] space-y-3 ${staggerClassName}`}>
           {quizzes.map((quiz) => (
             <RecentQuizItem key={quiz.id} {...quiz} />
           ))}
         </ul>
       ) : (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 px-5 py-6 dark:border-slate-700 dark:bg-slate-950/80">
-          <p className="text-sm text-slate-700 dark:text-slate-300">
-            Your completed quizzes will show up here. Ready to get started?
+        <SurfaceCard className="flex min-h-[20rem] flex-col items-center justify-center p-6 text-center">
+          <BookOpenCheck
+            size={28}
+            className="text-violet-700 dark:text-violet-300"
+            aria-hidden="true"
+          />
+          <h4 className="mt-3 text-lg font-semibold text-slate-950 dark:text-white">
+            No quizzes yet
+          </h4>
+          <p className="mt-2 max-w-xs text-sm leading-6 text-slate-700 dark:text-slate-300">
+            Your latest attempts will show up here
           </p>
-          <Link
-            href="/quiz"
-            className="mt-4 inline-flex min-h-10 items-center rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:bg-violet-800 motion-reduce:transition-none"
-          >
-            Take your first quiz
-          </Link>
-        </div>
+          <SecondaryButton asChild className="mt-5">
+            <Link href="/quiz">Start a quiz</Link>
+          </SecondaryButton>
+        </SurfaceCard>
       )}
     </section>
   );

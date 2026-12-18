@@ -1,17 +1,16 @@
 import { getAuthSession } from "@/lib/nextauth";
 import { prisma } from "@/lib/db";
-import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
-import Link from "next/link";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import {
   PageHeader,
   PageShell,
-  PrimaryButton,
-  SecondaryButton,
   SurfaceCard,
 } from "@/components/ui/page-chrome";
+import ResultsActions from "@/components/ResultsActions";
+import ScoreCelebration from "@/components/ScoreCelebration";
 
- type Props = {
+type Props = {
   params: Promise<{
     gameId: string;
   }>;
@@ -76,19 +75,27 @@ const StatisticsPage = async ({ params }: Props) => {
             text: "text-rose-700 dark:text-rose-300",
           };
   const ringCircumference = 2 * Math.PI * 48;
+  const scoreMessage =
+    score === 100
+      ? "Perfect score!"
+      : score >= 80
+        ? "Great work!"
+        : score >= 50
+          ? "Good effort, keep going"
+          : "Every attempt makes you stronger";
 
   return (
     <PageShell maxWidth="5xl">
+      <ScoreCelebration score={score} />
       <PageHeader
         eyebrow="Quiz statistics"
         title={game.topic}
         subtitle="A summary of your score and answers for this quiz."
       />
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SurfaceCard className="flex min-h-44 items-center justify-center gap-4 p-5">
+      <SurfaceCard className="mb-5 flex flex-col items-center justify-center gap-4 p-6 text-center sm:p-8">
           <div
-            className="relative size-32 shrink-0"
+            className="relative size-44 shrink-0"
             role="img"
             aria-label={`Quiz score: ${score}%`}
           >
@@ -116,14 +123,16 @@ const StatisticsPage = async ({ params }: Props) => {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className={`text-3xl font-bold tabular-nums ${scoreTone.text}`}>
+              <span className={`text-4xl font-bold tabular-nums ${scoreTone.text}`}>
                 {score}%
               </span>
               <span className="text-xs text-muted-foreground">Score</span>
             </div>
           </div>
-        </SurfaceCard>
+          <p className={`text-xl font-semibold ${scoreTone.text}`}>{scoreMessage}</p>
+      </SurfaceCard>
 
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <SurfaceCard className="flex min-h-44 flex-col justify-center p-5">
           <p className="text-sm font-medium text-muted-foreground">Correct</p>
           <p className="mt-2 text-4xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
@@ -147,6 +156,16 @@ const StatisticsPage = async ({ params }: Props) => {
           </p>
           <p className="mt-1 text-sm text-muted-foreground">total duration</p>
         </SurfaceCard>
+      </div>
+      <div className="mb-10">
+        <ResultsActions
+          gameId={game.id}
+          topic={game.topic}
+          type={game.gameType}
+          difficulty={game.difficulty}
+          amount={Math.max(1, totalQuestions)}
+          wrongAnswerCount={wrongAnswers}
+        />
       </div>
 
       <section aria-labelledby="question-review-heading">
@@ -203,17 +222,6 @@ const StatisticsPage = async ({ params }: Props) => {
         </div>
       </section>
 
-      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-        <SecondaryButton asChild className="w-full sm:w-auto">
-          <Link href="/dashboard">Back to dashboard</Link>
-        </SecondaryButton>
-        <PrimaryButton asChild className="w-full sm:w-auto">
-          <Link href={`/quiz?topic=${encodeURIComponent(game.topic)}`}>
-            Retry this quiz
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </PrimaryButton>
-      </div>
     </PageShell>
   );
 };

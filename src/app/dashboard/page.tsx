@@ -15,6 +15,7 @@ import scrollStyles from "@/components/Dashboard/ScrollSection.module.css";
 import ContinueLearningCard from "@/components/Dashboard/ContinueLearningCard";
 import QuizActivityCard from "@/components/Dashboard/QuizActivityCard";
 import ScoreHistoryChart from "@/components/Dashboard/ScoreHistoryChart";
+import FirstRunWelcomeCard from "@/components/Dashboard/FirstRunWelcomeCard";
 
 export const metadata = {
   title: "Dashboard | Quizmify",
@@ -26,12 +27,17 @@ const sectionNavigation = [
   { id: "explore-topics", title: "Explore topics" },
 ];
 
-const countQuizzesFromLastSevenDays = (games: { timeStarted: Date }[]) => {
-  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  return games.filter((game) => game.timeStarted.getTime() >= weekAgo).length;
+type Props = {
+  searchParams: Promise<{ preview?: string }>;
 };
 
-const Dashboard = async () => {
+const Dashboard = async ({ searchParams }: Props) => {
+  const { preview } = await searchParams;
+  const isEmptyPreview =
+    process.env.NODE_ENV === "development" &&
+    (preview === "empty" || preview === "empty-stats");
+  const isEmptyStatsPreview =
+    process.env.NODE_ENV === "development" && preview === "empty-stats";
   const session = await getAuthSession();
 
   if (!session?.user) {
@@ -46,6 +52,7 @@ const Dashboard = async () => {
       id: true,
       topic: true,
       timeStarted: true,
+      timeEnded: true,
       questions: {
         select: {
           isCorrect: true,
@@ -79,7 +86,8 @@ const Dashboard = async () => {
     (lowest, game) => (lowest === null || game.score < lowest.score ? game : lowest),
     null
   );
-  const quizzesInLast7Days = countQuizzesFromLastSevenDays(games);
+  const completedAt = games
+    .flatMap((game) => (game.timeEnded ? [game.timeEnded.toISOString()] : []));
   const scoreChartQuizzes = scoredGames
     .slice(0, 10)
     .reverse()
@@ -94,6 +102,7 @@ const Dashboard = async () => {
     const topic = game.topic.trim().toLowerCase();
     topicBestScores[topic] = Math.max(topicBestScores[topic] ?? 0, game.score);
   }
+  const hasQuizHistory = scoredGames.length > 0 && !isEmptyPreview;
 
   return (
     <main className="relative min-h-screen text-slate-900 dark:text-white">
@@ -133,7 +142,9 @@ const Dashboard = async () => {
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(19rem,0.85fr)]">
             <div>
               <p className="mb-6 max-w-xl text-lg leading-7 text-slate-700 dark:text-slate-300">
-                Ready to test your knowledge and build a learning habit?
+                {hasQuizHistory
+                  ? "Ready to test your knowledge and build a learning habit?"
+                  : "Welcome! Let's take your first quiz."}
               </p>
               <h2 className="sr-only">Quiz actions</h2>
               <div className={`${scrollStyles.stagger} grid gap-4 md:grid-cols-2`}>
@@ -142,40 +153,67 @@ const Dashboard = async () => {
               </div>
               <div className={`${scrollStyles.stagger} mt-4 grid gap-4 md:grid-cols-2`}>
                 <ContinueLearningCard
-                  topic={lowestScoreGame?.topic ?? null}
-                  score={lowestScoreGame?.score ?? null}
+                  topic={hasQuizHistory ? lowestScoreGame?.topic ?? null : null}
+                  score={hasQuizHistory ? lowestScoreGame?.score ?? null : null}
                 />
                 <QuizActivityCard
-                  quizzesInLast7Days={quizzesInLast7Days}
-                  hasHistory={games.length > 0}
+                  completedAt={isEmptyPreview ? [] : completedAt}
                 />
               </div>
             </div>
-            <section
-              aria-label="Quiz statistics"
-              className={`${scrollStyles.stagger} grid gap-4 md:grid-cols-2 lg:grid-cols-1`}
-            >
-              <StatCard
-                label="Quizzes"
-                value={games.length}
-                caption="All-time total"
-                icon={BookOpenCheck}
-              />
-              <StatCard
-                label="Average score"
-                value={scoredGames.length > 0 ? `${averageScore}%` : "N/A"}
-                caption="Across completed quizzes"
-                icon={ChartNoAxesColumnIncreasing}
-                score={scoredGames.length > 0 ? averageScore : undefined}
-              />
-              <StatCard
-                label="Best score"
-                value={scoredGames.length > 0 ? `${bestScore}%` : "N/A"}
-                caption="Across all topics"
-                icon={Trophy}
-                score={scoredGames.length > 0 ? bestScore : undefined}
-              />
-            </section>
+            {hasQuizHistory ? (
+              <section
+                aria-label="Quiz statistics"
+                className={`${scrollStyles.stagger} grid gap-4 md:grid-cols-2 lg:grid-cols-1`}
+              >
+                <StatCard
+                  label="Quizzes"
+                  value={games.length}
+                  caption="All-time total"
+                  icon={BookOpenCheck}
+                />
+                <StatCard
+                  label="Average score"
+                  value={`${averageScore}%`}
+                  caption="Across completed quizzes"
+                  icon={ChartNoAxesColumnIncreasing}
+                  score={averageScore}
+                />
+                <StatCard
+                  label="Best score"
+                  value={`${bestScore}%`}
+                  caption="Across all topics"
+                  icon={Trophy}
+                  score={bestScore}
+                />
+              </section>
+            ) : isEmptyStatsPreview ? (
+              <section
+                aria-label="Quiz statistics preview"
+                className={`${scrollStyles.stagger} grid gap-4 md:grid-cols-2 lg:grid-cols-1`}
+              >
+                <StatCard
+                  label="Quizzes"
+                  value={0}
+                  caption="All-time total"
+                  icon={BookOpenCheck}
+                />
+                <StatCard
+                  label="Average score"
+                  value={null}
+                  caption="Take a quiz to see your average"
+                  icon={ChartNoAxesColumnIncreasing}
+                />
+                <StatCard
+                  label="Best score"
+                  value={null}
+                  caption="Your best score will appear here"
+                  icon={Trophy}
+                />
+              </section>
+            ) : (
+              <FirstRunWelcomeCard />
+            )}
           </div>
           <div className={`${scrollStyles.hint} text-sm font-medium text-slate-700 dark:text-slate-300`}>
             <span>Scroll</span>
@@ -190,11 +228,11 @@ const Dashboard = async () => {
         >
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <RecentQuizzes
-              quizzes={scoredGames.slice(0, 5)}
+              quizzes={isEmptyPreview ? [] : scoredGames.slice(0, 5)}
               headingLevel="h3"
               staggerClassName={scrollStyles.stagger}
             />
-            <ScoreHistoryChart quizzes={scoreChartQuizzes} />
+            <ScoreHistoryChart quizzes={isEmptyPreview ? [] : scoreChartQuizzes} />
           </div>
         </ScrollSection>
 
@@ -206,7 +244,10 @@ const Dashboard = async () => {
           <p className="mb-5 text-base text-slate-700 dark:text-slate-300">
             Pick a subject and make it your next challenge.
           </p>
-          <AutoTopics bestScores={topicBestScores} className={scrollStyles.stagger} />
+          <AutoTopics
+            bestScores={isEmptyPreview ? {} : topicBestScores}
+            className={scrollStyles.stagger}
+          />
         </ScrollSection>
       </div>
       <SectionDots sections={sectionNavigation} />

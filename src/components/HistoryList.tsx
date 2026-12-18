@@ -11,13 +11,16 @@ import {
   Trophy,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Game, GameType } from "@prisma/client";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { PrimaryButton, SurfaceCard } from "@/components/ui/page-chrome";
+import HistoryDeleteDialog from "@/components/HistoryDeleteDialog";
 
 type HistoryGame = Pick<
   Game,
-  "id" | "topic" | "timeStarted" | "timeEnded" | "gameType"
+  "id" | "topic" | "timeStarted" | "timeEnded" | "gameType" | "isRetry"
 > & {
   questions: { isCorrect: boolean | null }[];
 };
@@ -56,19 +59,46 @@ const formatDuration = (start: Date, end: Date) => {
 };
 
 export default function HistoryList({ games }: Props) {
+  const router = useRouter();
+  const [visibleGames, setVisibleGames] = useState(games);
   const [typeFilter, setTypeFilter] = useState<"all" | GameType>("all");
   const [topicFilter, setTopicFilter] = useState("");
 
   const filteredGames = useMemo(() => {
     const search = topicFilter.trim().toLowerCase();
-    return games.filter((game) => {
+    return visibleGames.filter((game) => {
       const matchesType = typeFilter === "all" || game.gameType === typeFilter;
       const matchesTopic = !search || game.topic.toLowerCase().includes(search);
       return matchesType && matchesTopic;
     });
-  }, [games, topicFilter, typeFilter]);
+  }, [visibleGames, topicFilter, typeFilter]);
 
-  if (games.length === 0) {
+  const deleteGame = async (gameId: string) => {
+    const previousGames = visibleGames;
+    setVisibleGames((currentGames) =>
+      currentGames.filter((game) => game.id !== gameId)
+    );
+
+    try {
+      const response = await fetch(`/api/history/${encodeURIComponent(gameId)}`, {
+        method: "DELETE",
+      });
+      const payload = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Unable to delete this quiz. Try again.");
+      }
+
+      toast.success("Quiz deleted");
+      router.refresh();
+    } catch (error) {
+      setVisibleGames(previousGames);
+      throw new Error(
+        error instanceof Error ? error.message : "Unable to delete this quiz. Try again."
+      );
+    }
+  };
+
+  if (visibleGames.length === 0) {
     return (
       <SurfaceCard className="flex flex-col items-start gap-5 p-6 sm:p-8">
         <div>
@@ -150,16 +180,16 @@ export default function HistoryList({ games }: Props) {
             const ScoreIcon = style.Icon;
 
             return (
-              <Link
-                key={game.id}
-                href={`/statistics/${game.id}`}
-                aria-label={`View ${game.topic} quiz statistics, score ${score}%`}
-                className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                <SurfaceCard
-                  clickable
-                  className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+              <div key={game.id} className="flex items-center gap-3">
+                <Link
+                  href={`/statistics/${game.id}`}
+                  aria-label={`View ${game.topic} quiz statistics, score ${score}%`}
+                  className="block min-w-0 flex-1 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
+                  <SurfaceCard
+                    clickable
+                    className="flex h-full flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+                  >
                   <div className="min-w-0">
                     <h2 className="truncate text-lg font-semibold tracking-tight">
                       {game.topic}
@@ -171,6 +201,11 @@ export default function HistoryList({ games }: Props) {
                       <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium capitalize text-foreground">
                         {game.gameType === "mcq" ? "Multiple choice" : "Open ended"}
                       </span>
+                      {game.isRetry ? (
+                        <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 text-xs font-medium text-violet-800 dark:text-violet-200">
+                          Retry
+                        </span>
+                      ) : null}
                       <span>{correctAnswers}/{totalQuestions} correct</span>
                       {game.timeEnded ? (
                         <span className="inline-flex items-center gap-1.5">
@@ -186,8 +221,14 @@ export default function HistoryList({ games }: Props) {
                     <ScoreIcon size={16} aria-hidden="true" />
                     {score}%
                   </span>
-                </SurfaceCard>
-              </Link>
+                  </SurfaceCard>
+                </Link>
+                <HistoryDeleteDialog
+                  gameId={game.id}
+                  topic={game.topic}
+                  onDelete={deleteGame}
+                />
+              </div>
             );
           })}
         </div>

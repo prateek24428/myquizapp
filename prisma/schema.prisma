@@ -55,6 +55,12 @@ enum GameType {
   open_ended
 }
 
+enum GameDifficulty {
+  easy
+  medium
+  hard
+}
+
 model Game {
   id          String     @id @default(cuid())
   userId      String
@@ -62,6 +68,8 @@ model Game {
   topic       String
   timeEnded   DateTime?
   gameType    GameType
+  difficulty  GameDifficulty?
+  isRetry     Boolean    @default(false)
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   questions   Question[]
 
